@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cloud Computing & Secure Digital Infrastructure</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        /* ═══════════════════════════════════════════════
+       RESET & GLOBAL
+    ═══════════════════════════════════════════════ */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e17;
+            --bg-secondary: #0d1321;
+            --bg-card: rgba(15, 23, 42, 0.65);
+            --accent-cyan: #00e5ff;
+            --accent-blue: #2979ff;
+            --accent-purple: #7c4dff;
+            --accent-pink: #ff4081;
+            --accent-green: #00e676;
+            --accent-orange: #ff9100;
+            --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glow-cyan: 0 0 30px rgba(0, 229, 255, 0.3);
+            --glow-purple: 0 0 30px rgba(124, 77, 255, 0.3);
+        }
+
+        html {
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ═══════════════════════════════════════════════
+       ANIMATED BACKGROUND
+    ═══════════════════════════════════════════════ */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .bg-gradient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 80%, rgba(0, 229, 255, 0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 20%, rgba(124, 77, 255, 0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 70% 50% at 50% 50%, rgba(41, 121, 255, 0.04) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            to {
+                background-position: 60px 60px;
+            }
+        }
+
+        /* Floating Orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb-1 {
+            width: 400px;
+            height: 400px;
+            top: -100px;
+            left: -100px;
+            background: rgba(0, 229, 255, 0.12);
+            animation: orbFloat1 12s ease-in-out infinite;
+        }
+
+        .orb-2 {
+            width: 350px;
+            height: 350px;
+            bottom: -80px;
+            right: -80px;
+            background: rgba(124, 77, 255, 0.12);
+            animation: orbFloat2 15s ease-in-out infinite;
+        }
+
+        .orb-3 {
+            width: 250px;
+            height: 250px;
+            top: 40%;
+            left: 60%;
+            background: rgba(255, 64, 129, 0.08);
+            animation: orbFloat3 18s ease-in-out infinite;
+        }
+
+        @keyframes orbFloat1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(60px, 80px);
+            }
+        }
+
+        @keyframes orbFloat2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(-70px, -60px);
+            }
+        }
+
+        @keyframes orbFloat3 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(-40px, 50px);
+            }
+        }
+
+        /* ═══════════════════════════════════════════════
+       SLIDE CONTAINER
+    ═══════════════════════════════════════════════ */
+        .presentation {
+            position: relative;
+            z-index: 1;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 80px;
+            opacity: 0;
+            transform: translateY(30px) scale(0.97);
+            transition: opacity 0.7s cubic-bezier(.4, 0, .2, 1), transform 0.7s cubic-bezier(.4, 0, .2, 1);
+            pointer-events: none;
+            visibility: hidden;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+            visibility: visible;
+        }
+
+        /* ═══════════════════════════════════════════════
+       TYPOGRAPHY
+    ═══════════════════════════════════════════════ */
+        .slide-number {
+            position: absolute;
+            top: 32px;
+            left: 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            letter-spacing: 3px;
+            color: var(--accent-cyan);
+            opacity: 0.7;
+        }
+
+        .slide-tag {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+            margin-bottom: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slide-tag::before {
+            content: '';
+            width: 30px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-cyan), transparent);
+        }
+
+        .slide-title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .title-huge {
+            font-size: 4.2rem;
+        }
+
+        .title-large {
+            font-size: 3.2rem;
+        }
+
+        .title-medium {
+            font-size: 2.8rem;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gradient-text-warm {
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-pink), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.45rem;
+            color: var(--text-secondary);
+            max-width: 800px;
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        /* ═══════════════════════════════════════════════
+       GLASS CARDS
+    ═══════════════════════════════════════════════ */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 32px;
+            transition: transform 0.35s, box-shadow 0.35s, border-color 0.35s;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--glow-cyan);
+            border-color: rgba(0, 229, 255, 0.2);
+        }
+
+        .card-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            width: 100%;
+            max-width: 1100px;
+            margin-top: 20px;
+        }
+
+        .card-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+            width: 100%;
+            max-width: 900px;
+            margin-top: 20px;
+        }
+
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 18px;
+        }
+
+        .icon-cyan {
+            background: rgba(0, 229, 255, 0.12);
+            color: var(--accent-cyan);
+        }
+
+        .icon-blue {
+            background: rgba(41, 121, 255, 0.12);
+            color: var(--accent-blue);
+        }
+
+        .icon-purple {
+            background: rgba(124, 77, 255, 0.12);
+            color: var(--accent-purple);
+        }
+
+        .icon-pink {
+            background: rgba(255, 64, 129, 0.12);
+            color: var(--accent-pink);
+        }
+
+        .icon-green {
+            background: rgba(0, 230, 118, 0.12);
+            color: var(--accent-green);
+        }
+
+        .icon-orange {
+            background: rgba(255, 145, 0, 0.12);
+            color: var(--accent-orange);
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.35rem;
+            margin-bottom: 10px;
+        }
+
+        .card-desc {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            line-height: 1.65;
+        }
+
+        /* ═══════════════════════════════════════════════
+       SPECIAL ELEMENTS
+    ═══════════════════════════════════════════════ */
+        /* Hero icon */
+        .hero-glyph {
+            width: 100px;
+            height: 100px;
+            border-radius: 28px;
+            background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(124, 77, 255, 0.15));
+            border: 1px solid rgba(0, 229, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.6rem;
+            color: var(--accent-cyan);
+            margin-bottom: 30px;
+            animation: glyphPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glyphPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.15);
+            }
+
+            50% {
+                box-shadow: 0 0 40px 8px rgba(0, 229, 255, 0.12);
+            }
+        }
+
+        /* Stat bar */
+        .stat-row {
+            display: flex;
+            gap: 40px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 800;
+            font-size: 2.6rem;
+            color: var(--accent-cyan);
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Timeline */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 800px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .timeline-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 20px 28px;
+            border-radius: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(8px);
+            border-color: rgba(0, 229, 255, 0.25);
+        }
+
+        .timeline-dot {
+            min-width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .timeline-content h4 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            margin-bottom: 6px;
+        }
+
+        .timeline-content p {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Bullet list */
+        .bullet-list {
+            list-style: none;
+            max-width: 800px;
+            width: 100%;
+            margin-top: 16px;
+        }
+
+        .bullet-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 1.15rem;
+            line-height: 1.6;
+        }
+
+        .bullet-list li:last-child {
+            border-bottom: none;
+        }
+
+        .bullet-icon {
+            min-width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+
+        /* Pyramid / Architecture diagram */
+        .arch-diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 24px;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .arch-layer {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            padding: 18px 32px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            font-size: 1.2rem;
+            text-align: center;
+            transition: transform 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .arch-layer:hover {
+            transform: scale(1.04);
+        }
+
+        .arch-layer i {
+            margin-right: 12px;
+            font-size: 1.2rem;
+        }
+
+        .layer-saas {
+            width: 55%;
+            background: rgba(0, 229, 255, 0.12);
+            color: var(--accent-cyan);
+        }
+
+        .layer-paas {
+            width: 70%;
+            background: rgba(41, 121, 255, 0.12);
+            color: var(--accent-blue);
+        }
+
+        .layer-iaas {
+            width: 85%;
+            background: rgba(124, 77, 255, 0.12);
+            color: var(--accent-purple);
+        }
+
+        .layer-infra {
+            width: 100%;
+            background: rgba(255, 64, 129, 0.08);
+            color: var(--accent-pink);
+        }
+
+        /* Shield / Security visual */
+        .shield-wrap {
+            display: flex;
+            align-items: center;
+            gap: 50px;
+            max-width: 1000px;
+            width: 100%;
+            margin-top: 24px;
+        }
+
+        .shield-icon {
+            min-width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(0, 230, 118, 0.1), rgba(0, 229, 255, 0.1));
+            border: 2px solid rgba(0, 230, 118, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: var(--accent-green);
+            animation: shieldPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes shieldPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.1);
+            }
+
+            50% {
+                box-shadow: 0 0 60px 15px rgba(0, 230, 118, 0.08);
+            }
+        }
+
+        /* ═══════════════════════════════════════════════
+       NAVIGATION
+    ═══════════════════════════════════════════════ */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 40px;
+            background: rgba(10, 14, 23, 0.85);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .nav-dots {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+            outline: none;
+        }
+
+        .nav-dot.active {
+            background: var(--accent-cyan);
+            box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+            width: 28px;
+            border-radius: 5px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 10px 22px;
+            border-radius: 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(0, 229, 255, 0.1);
+            border-color: rgba(0, 229, 255, 0.3);
+            color: var(--accent-cyan);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slide-counter {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            color: var(--text-secondary);
+            letter-spacing: 2px;
+        }
+
+        /* ═══════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════ */
+        @media (max-width: 900px) {
+            .slide {
+                padding: 40px 30px;
+            }
+
+            .title-huge {
+                font-size: 2.8rem;
+            }
+
+            .title-large {
+                font-size: 2.2rem;
+            }
+
+            .title-medium {
+                font-size: 1.8rem;
+            }
+
+            .card-grid-3 {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .card-grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .shield-wrap {
+                flex-direction: column;
+                gap: 24px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .card-grid-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-row {
+                gap: 20px;
+            }
+        }
+
+        /* ═══════════════════════════════════════════════
+       ENTRANCE ANIMATIONS
+    ═══════════════════════════════════════════════ */
+        .slide.active .anim-up {
+            animation: animUp 0.7s cubic-bezier(.4, 0, .2, 1) both;
+        }
+
+        .slide.active .anim-up-d1 {
+            animation-delay: 0.1s;
+        }
+
+        .slide.active .anim-up-d2 {
+            animation-delay: 0.2s;
+        }
+
+        .slide.active .anim-up-d3 {
+            animation-delay: 0.3s;
+        }
+
+        .slide.active .anim-up-d4 {
+            animation-delay: 0.4s;
+        }
+
+        .slide.active .anim-up-d5 {
+            animation-delay: 0.5s;
+        }
+
+        .slide.active .anim-up-d6 {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes animUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scan-line accent */
+        .scan-line {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            animation: scanMove 4s linear infinite;
+            opacity: 0.4;
+        }
+
+        @keyframes scanMove {
+            0% {
+                transform: translateX(-100%);
+            }
+
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        /* Corner accents */
+        .corner-accent {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+        }
+
+        .corner-tl {
+            top: 20px;
+            left: 20px;
+            border-top: 2px solid var(--accent-cyan);
+            border-left: 2px solid var(--accent-cyan);
+            opacity: 0.3;
+        }
+
+        .corner-tr {
+            top: 20px;
+            right: 20px;
+            border-top: 2px solid var(--accent-cyan);
+            border-right: 2px solid var(--accent-cyan);
+            opacity: 0.3;
+        }
+
+        .corner-bl {
+            bottom: 70px;
+            left: 20px;
+            border-bottom: 2px solid var(--accent-purple);
+            border-left: 2px solid var(--accent-purple);
+            opacity: 0.3;
+        }
+
+        .corner-br {
+            bottom: 70px;
+            right: 20px;
+            border-bottom: 2px solid var(--accent-purple);
+            border-right: 2px solid var(--accent-purple);
+            opacity: 0.3;
+        }
+
+        /* Connector lines for architecture */
+        .connector {
+            width: 2px;
+            height: 18px;
+            background: linear-gradient(to bottom, rgba(0, 229, 255, 0.3), rgba(124, 77, 255, 0.3));
+            margin: -4px auto;
+        }
+
+        /* ═══════════════════════════════════════════════
+           INTRO SLIDE STYLES
+        ═══════════════════════════════════════════════ */
+        .intro-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(255, 64, 129, 0.15), rgba(124, 77, 255, 0.15), rgba(0, 229, 255, 0.15));
+            border: 2px solid rgba(124, 77, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--accent-purple);
+            margin-bottom: 28px;
+            animation: avatarPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes avatarPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(124, 77, 255, 0.15), 0 0 0 0 rgba(255, 64, 129, 0.1);
+            }
+
+            50% {
+                box-shadow: 0 0 50px 10px rgba(124, 77, 255, 0.12), 0 0 80px 20px rgba(255, 64, 129, 0.06);
+            }
+        }
+
+        .intro-degree {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 36px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .intro-year {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            letter-spacing: 2px;
+        }
+
+        .intro-year sup {
+            font-size: 0.7em;
+        }
+
+        .intro-separator {
+            width: 2px;
+            height: 28px;
+            background: linear-gradient(to bottom, var(--accent-cyan), var(--accent-purple));
+            border-radius: 2px;
+        }
+
+        .intro-branch {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 2px;
+        }
+
+        .intro-topic-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 18px;
+            padding: 24px 44px;
+            text-align: center;
+            backdrop-filter: blur(16px);
+            margin-bottom: 30px;
+        }
+
+        .intro-topic-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent-cyan);
+            letter-spacing: 4px;
+            margin-bottom: 10px;
+            opacity: 0.7;
+        }
+
+        .intro-topic-text {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .intro-decorative {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .intro-line {
+            width: 60px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.3), transparent);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- AMBIENT BACKGROUND -->
+    <div class="bg-gradient"></div>
+    <div class="grid-overlay"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- CORNER ACCENTS -->
+    <div class="corner-accent corner-tl"></div>
+    <div class="corner-accent corner-tr"></div>
+    <div class="corner-accent corner-bl"></div>
+    <div class="corner-accent corner-br"></div>
+
+    <!-- SCAN LINE -->
+    <div class="scan-line"></div>
+
+    <!-- ═══════════════════════════════════════════════
+       SLIDES
+  ═══════════════════════════════════════════════ -->
+    <div class="presentation">
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 0 — INTRO / ABOUT ME      ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide active" id="slide-0">
+            <span class="slide-number">SLIDE 01 / 11</span>
+
+            <!-- Glowing avatar circle -->
+            <div class="intro-avatar anim-up">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+
+            <div class="slide-tag anim-up anim-up-d1" style="color: var(--accent-purple);">PRESENTED BY</div>
+
+            <h1 class="slide-title title-huge anim-up anim-up-d2" style="margin-bottom: 12px;">
+                <span class="gradient-text-warm">AFSAL BANU</span>
+            </h1>
+
+            <div class="intro-degree anim-up anim-up-d3">
+                <span class="intro-year">3<sup>RD</sup> YEAR</span>
+                <span class="intro-separator"></span>
+                <span class="intro-branch">B.TECH — COMPUTER SCIENCE AND ENGINEERING</span>
+            </div>
+
+            <div class="intro-topic-card anim-up anim-up-d4">
+                <div class="intro-topic-label">TOPIC</div>
+                <div class="intro-topic-text">Cloud Computing & Secure Digital Infrastructure</div>
+            </div>
+
+            <div class="intro-decorative anim-up anim-up-d5">
+                <span class="intro-line"></span>
+                <i class="fas fa-cloud" style="color: var(--accent-cyan); font-size: 1.2rem; opacity: 0.6;"></i>
+                <i class="fas fa-shield-alt" style="color: var(--accent-green); font-size: 1.2rem; opacity: 0.6;"></i>
+                <i class="fas fa-lock" style="color: var(--accent-purple); font-size: 1.2rem; opacity: 0.6;"></i>
+                <span class="intro-line"></span>
+            </div>
+        </section>
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 1 — TITLE SLIDE           ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide" id="slide-1">
+            <span class="slide-number">SLIDE 02 / 11</span>
+            <div class="hero-glyph anim-up">
+                <i class="fas fa-cloud"></i>
+            </div>
+            <div class="slide-tag anim-up anim-up-d1">PRESENTATION 2026</div>
+            <h1 class="slide-title title-huge gradient-text anim-up anim-up-d2">
+                Cloud Computing &<br />Secure Digital Infrastructure
+            </h1>
+            <p class="subtitle anim-up anim-up-d3">
+                Exploring the future of scalable, resilient, and secure computing
+                paradigms that power the modern digital economy.
+            </p>
+            <div class="stat-row anim-up anim-up-d4">
+                <div class="stat-item">
+                    <div class="stat-value">$832B</div>
+                    <div class="stat-label">Market Size 2025</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">94%</div>
+                    <div class="stat-label">Enterprises on Cloud</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">200+</div>
+                    <div class="stat-label">Cloud Regions Worldwide</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 2 — WHAT IS CLOUD         ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide" id="slide-2">
+            <span class="slide-number">SLIDE 03 / 11</span>
+            <div class="slide-tag anim-up">INTRODUCTION</div>
+            <h2 class="slide-title title-large gradient-text anim-up anim-up-d1">
+                What is Cloud Computing?
+            </h2>
+            <p class="subtitle anim-up anim-up-d2" style="margin-bottom: 30px;">
+                On-demand delivery of IT resources over the internet with
+                pay-as-you-go pricing — replacing physical data centers with virtual infrastructure.
+            </p>
+            <div class="card-grid-3 anim-up anim-up-d3">
+                <div class="glass-card">
+                    <div class="card-icon icon-cyan"><i class="fas fa-server"></i></div>
+                    <h3 class="card-title">On-Demand Resources</h3>
+                    <p class="card-desc">Provision compute, storage, and networking instantly without upfront hardware
+                        investment.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-blue"><i class="fas fa-expand-arrows-alt"></i></div>
+                    <h3 class="card-title">Elastic Scaling</h3>
+                    <p class="card-desc">Automatically scale resources up or down based on real-time workload demands.
+                    </p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-purple"><i class="fas fa-globe"></i></div>
+                    <h3 class="card-title">Global Reach</h3>
+                    <p class="card-desc">Deploy applications across multiple regions to ensure low latency and high
+                        availability.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 3 — SERVICE MODELS         ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide" id="slide-3">
+            <span class="slide-number">SLIDE 04 / 11</span>
+            <div class="slide-tag anim-up">SERVICE MODELS</div>
+            <h2 class="slide-title title-large gradient-text anim-up anim-up-d1">
+                Cloud Service Models
+            </h2>
+            <p class="subtitle anim-up anim-up-d2" style="margin-bottom: 24px;">
+                Three fundamental layers of cloud abstraction — each providing different levels of control and
+                management.
+            </p>
+            <div class="arch-diagram anim-up anim-up-d3">
+                <div class="arch-layer layer-saas">
+                    <i class="fas fa-window-restore"></i>
+                    SaaS — Software as a Service
+                </div>
+                <div class="connector"></div>
+                <div class="arch-layer layer-paas">
+                    <i class="fas fa-code"></i>
+                    PaaS — Platform as a Service
+                </div>
+                <div class="connector"></div>
+                <div class="arch-layer layer-iaas">
+                    <i class="fas fa-hdd"></i>
+                    IaaS — Infrastructure as a Service
+                </div>
+                <div class="connector"></div>
+                <div class="arch-layer layer-infra">
+                    <i class="fas fa-microchip"></i>
+                    Physical Infrastructure — Data Centers & Hardware
+                </div>
+            </div>
+            <div class="stat-row anim-up anim-up-d4" style="margin-top:28px;">
+                <div class="stat-item">
+                    <div class="stat-value" style="color:var(--accent-cyan);">Gmail, Zoom</div>
+                    <div class="stat-label">SaaS Examples</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" style="font-size:1.5rem; color:var(--accent-blue);">Heroku, Azure App</div>
+                    <div class="stat-label">PaaS Examples</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" style="font-size:1.5rem; color:var(--accent-purple);">AWS EC2, GCE</div>
+                    <div class="stat-label">IaaS Examples</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 4 — DEPLOYMENT MODELS      ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide" id="slide-4">
+            <span class="slide-number">SLIDE 05 / 11</span>
+            <div class="slide-tag anim-up">DEPLOYMENT</div>
+            <h2 class="slide-title title-large gradient-text anim-up anim-up-d1">
+                Cloud Deployment Models
+            </h2>
+            <div class="card-grid-2 anim-up anim-up-d2" style="max-width:1000px;">
+                <div class="glass-card">
+                    <div class="card-icon icon-cyan"><i class="fas fa-cloud"></i></div>
+                    <h3 class="card-title">Public Cloud</h3>
+                    <p class="card-desc">Resources owned and operated by third-party providers (AWS, Azure, GCP). Shared
+                        infrastructure, maximum scalability, and cost efficiency.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-purple"><i class="fas fa-lock"></i></div>
+                    <h3 class="card-title">Private Cloud</h3>
+                    <p class="card-desc">Dedicated infrastructure for a single organization. Greater control,
+                        compliance, and security — hosted on-premise or by a provider.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-blue"><i class="fas fa-project-diagram"></i></div>
+                    <h3 class="card-title">Hybrid Cloud</h3>
+                    <p class="card-desc">Combines public and private clouds, enabling data and applications to move
+                        between them for greater flexibility and optimization.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-green"><i class="fas fa-layer-group"></i></div>
+                    <h3 class="card-title">Multi-Cloud</h3>
+                    <p class="card-desc">Using services from multiple cloud providers simultaneously to avoid vendor
+                        lock-in and maximize resilience.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 5 — BENEFITS OF CLOUD      ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide" id="slide-5">
+            <span class="slide-number">SLIDE 06 / 11</span>
+            <div class="slide-tag anim-up">ADVANTAGES</div>
+            <h2 class="slide-title title-large gradient-text anim-up anim-up-d1">
+                Benefits of Cloud Computing
+            </h2>
+            <div class="timeline anim-up anim-up-d2">
+                <div class="timeline-item">
+                    <div class="timeline-dot icon-cyan"><i class="fas fa-dollar-sign"></i></div>
+                    <div class="timeline-content">
+                        <h4>Cost Optimization</h4>
+                        <p>Eliminate capital expenditure on hardware. Pay only for the resources you consume with
+                            flexible pricing models.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot icon-blue"><i class="fas fa-tachometer-alt"></i></div>
+                    <div class="timeline-content">
+                        <h4>Speed & Agility</h4>
+                        <p>Deploy infrastructure in minutes, not months. Accelerate innovation cycles and time-to-market
+                            for applications.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot icon-purple"><i class="fas fa-sync-alt"></i></div>
+                    <div class="timeline-content">
+                        <h4>Business Continuity</h4>
+                        <p>Built-in redundancy, automated backups, and disaster recovery across multiple availability
+                            zones.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot icon-green"><i class="fas fa-users-cog"></i></div>
+                    <div class="timeline-content">
+                        <h4>Collaboration & Remote Work</h4>
+                        <p>Enable seamless collaboration with cloud-based tools accessible from anywhere on any device.
+                        </p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot icon-orange"><i class="fas fa-leaf"></i></div>
+                    <div class="timeline-content">
+                        <h4>Sustainability</h4>
+                        <p>Shared infrastructure reduces energy consumption. Major providers commit to 100% renewable
+                            energy operations.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 6 — DIGITAL INFRA          ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide" id="slide-6">
+            <span class="slide-number">SLIDE 07 / 11</span>
+            <div class="slide-tag anim-up">INFRASTRUCTURE</div>
+            <h2 class="slide-title title-large gradient-text anim-up anim-up-d1">
+                Secure Digital Infrastructure
+            </h2>
+            <p class="subtitle anim-up anim-up-d2" style="margin-bottom: 28px;">
+                The backbone of modern technology — encompassing data centers, networks,
+                edge nodes, and the security fabric that protects them.
+            </p>
+            <div class="card-grid-3 anim-up anim-up-d3">
+                <div class="glass-card">
+                    <div class="card-icon icon-cyan"><i class="fas fa-database"></i></div>
+                    <h3 class="card-title">Data Centers</h3>
+                    <p class="card-desc">Hyperscale facilities with redundant power, cooling, and connectivity — the
+                        physical foundation of the cloud.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-blue"><i class="fas fa-network-wired"></i></div>
+                    <h3 class="card-title">Network Fabric</h3>
+                    <p class="card-desc">Software-defined networking (SDN) and high-speed interconnects enabling
+                        microsecond latency between services.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-purple"><i class="fas fa-satellite-dish"></i></div>
+                    <h3 class="card-title">Edge Computing</h3>
+                    <p class="card-desc">Processing data closer to the source — IoT devices, 5G towers, and CDN nodes
+                        for real-time applications.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-green"><i class="fas fa-shield-alt"></i></div>
+                    <h3 class="card-title">Security Layer</h3>
+                    <p class="card-desc">Firewalls, intrusion detection, encryption at rest & in transit — multi-layered
+                        defense-in-depth architecture.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-pink"><i class="fas fa-fingerprint"></i></div>
+                    <h3 class="card-title">Identity & Access</h3>
+                    <p class="card-desc">IAM policies, MFA, role-based access control (RBAC), and single sign-on for
+                        secure authentication.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-orange"><i class="fas fa-chart-line"></i></div>
+                    <h3 class="card-title">Observability</h3>
+                    <p class="card-desc">Real-time monitoring, logging, and alerting — ensuring uptime with proactive
+                        incident management.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 7 — SECURITY CHALLENGES     ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide" id="slide-7">
+            <span class="slide-number">SLIDE 08 / 11</span>
+            <div class="slide-tag anim-up">CHALLENGES</div>
+            <h2 class="slide-title title-large gradient-text-warm anim-up anim-up-d1">
+                Cloud Security Challenges
+            </h2>
+            <div class="shield-wrap anim-up anim-up-d2">
+                <div class="shield-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div>
+                    <ul class="bullet-list">
+                        <li>
+                            <span class="bullet-icon icon-pink"><i class="fas fa-bug"></i></span>
+                            <span><strong>Data Breaches & Leakage</strong> — Unauthorized access to sensitive data
+                                stored in multi-tenant environments.</span>
+                        </li>
+                        <li>
+                            <span class="bullet-icon icon-orange"><i class="fas fa-user-secret"></i></span>
+                            <span><strong>Insider Threats</strong> — Malicious or accidental data exposure by privileged
+                                users within organizations.</span>
+                        </li>
+                        <li>
+                            <span class="bullet-icon icon-purple"><i class="fas fa-skull-crossbones"></i></span>
+                            <span><strong>DDoS Attacks</strong> — Distributed denial-of-service attacks targeting cloud
+                                services to cause downtime.</span>
+                        </li>
+                        <li>
+                            <span class="bullet-icon icon-blue"><i class="fas fa-cogs"></i></span>
+                            <span><strong>Misconfiguration</strong> — The #1 cause of cloud breaches — incorrectly set
+                                permissions, open storage buckets.</span>
+                        </li>
+                        <li>
+                            <span class="bullet-icon icon-cyan"><i class="fas fa-balance-scale"></i></span>
+                            <span><strong>Compliance Complexity</strong> — Navigating GDPR, HIPAA, SOC 2, and regional
+                                data sovereignty requirements.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 8 — SECURITY FRAMEWORKS     ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide" id="slide-8">
+            <span class="slide-number">SLIDE 09 / 11</span>
+            <div class="slide-tag anim-up">BEST PRACTICES</div>
+            <h2 class="slide-title title-large gradient-text anim-up anim-up-d1">
+                Security Frameworks & Best Practices
+            </h2>
+            <div class="card-grid-3 anim-up anim-up-d2">
+                <div class="glass-card">
+                    <div class="card-icon icon-green"><i class="fas fa-shield-alt"></i></div>
+                    <h3 class="card-title">Zero Trust Architecture</h3>
+                    <p class="card-desc">"Never trust, always verify." Every request is authenticated and authorized
+                        regardless of network location.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-cyan"><i class="fas fa-key"></i></div>
+                    <h3 class="card-title">Encryption Everywhere</h3>
+                    <p class="card-desc">AES-256 at rest, TLS 1.3 in transit, and client-side encryption for maximum
+                        data confidentiality.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-blue"><i class="fas fa-clipboard-check"></i></div>
+                    <h3 class="card-title">Compliance Automation</h3>
+                    <p class="card-desc">Policy-as-code with tools like OPA, Cloud Custodian, and automated audit trails
+                        for continuous compliance.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-purple"><i class="fas fa-robot"></i></div>
+                    <h3 class="card-title">AI-Powered Threat Detection</h3>
+                    <p class="card-desc">Machine learning models analyzing network traffic patterns to identify
+                        anomalies and zero-day threats.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-orange"><i class="fas fa-code-branch"></i></div>
+                    <h3 class="card-title">DevSecOps Integration</h3>
+                    <p class="card-desc">Embedding security into every stage of the CI/CD pipeline — shifting security
+                        left for proactive protection.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-pink"><i class="fas fa-user-shield"></i></div>
+                    <h3 class="card-title">IAM & Least Privilege</h3>
+                    <p class="card-desc">Granular role-based access control, just-in-time access, and privilege
+                        escalation monitoring.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 9 — EMERGING TECHNOLOGIES   ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide" id="slide-9">
+            <span class="slide-number">SLIDE 10 / 11</span>
+            <div class="slide-tag anim-up">EMERGING TECH</div>
+            <h2 class="slide-title title-large gradient-text anim-up anim-up-d1">
+                Emerging Technologies
+            </h2>
+            <p class="subtitle anim-up anim-up-d2" style="margin-bottom: 28px;">
+                Next-generation innovations reshaping cloud computing and digital security.
+            </p>
+            <div class="card-grid-3 anim-up anim-up-d3">
+                <div class="glass-card">
+                    <div class="card-icon icon-cyan"><i class="fas fa-brain"></i></div>
+                    <h3 class="card-title">AI & Machine Learning</h3>
+                    <p class="card-desc">Cloud-native AI services for predictive analytics, NLP, and autonomous
+                        infrastructure management.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-purple"><i class="fas fa-atom"></i></div>
+                    <h3 class="card-title">Quantum Computing</h3>
+                    <p class="card-desc">Cloud-based quantum processors enabling breakthroughs in cryptography, drug
+                        discovery, and optimization.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-blue"><i class="fas fa-border-all"></i></div>
+                    <h3 class="card-title">Blockchain & Web3</h3>
+                    <p class="card-desc">Decentralized infrastructure for immutable records, smart contracts, and
+                        trustless verification systems.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-green"><i class="fas fa-wifi"></i></div>
+                    <h3 class="card-title">5G Edge Computing</h3>
+                    <p class="card-desc">Ultra-low latency computing at the network edge — powering autonomous vehicles,
+                        AR/VR, and smart cities.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-orange"><i class="fas fa-cubes"></i></div>
+                    <h3 class="card-title">Serverless & Containers</h3>
+                    <p class="card-desc">Kubernetes orchestration and serverless functions (Lambda, Cloud Functions) for
+                        event-driven architectures.</p>
+                </div>
+                <div class="glass-card">
+                    <div class="card-icon icon-pink"><i class="fas fa-eye-slash"></i></div>
+                    <h3 class="card-title">Confidential Computing</h3>
+                    <p class="card-desc">Hardware-based trusted execution environments (TEE) encrypting data even during
+                        processing.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ╔═══════════════════════════════════╗
+         ║  SLIDE 10 — FUTURE & CONCLUSION    ║
+         ╚═══════════════════════════════════╝ -->
+        <section class="slide" id="slide-10">
+            <span class="slide-number">SLIDE 11 / 11</span>
+            <div class="hero-glyph anim-up"
+                style="background: linear-gradient(135deg, rgba(124,77,255,0.15), rgba(255,64,129,0.15)); border-color: rgba(124,77,255,0.2);">
+                <i class="fas fa-rocket" style="color:var(--accent-purple);"></i>
+            </div>
+            <div class="slide-tag anim-up anim-up-d1" style="color:var(--accent-purple);">THE ROAD AHEAD</div>
+            <h2 class="slide-title title-large gradient-text-warm anim-up anim-up-d2">
+                The Future is Cloud-Native & Secure
+            </h2>
+            <p class="subtitle anim-up anim-up-d3" style="margin-bottom: 30px;">
+                As digital transformation accelerates, organizations must embrace cloud-first strategies
+                with security woven into every layer — from infrastructure to application to data.
+            </p>
+            <div class="card-grid-3 anim-up anim-up-d4" style="max-width: 900px;">
+                <div class="glass-card" style="text-align:center;">
+                    <div class="card-icon icon-green" style="margin: 0 auto 14px;"><i class="fas fa-check-double"></i>
+                    </div>
+                    <h3 class="card-title">Automate Security</h3>
+                    <p class="card-desc">Shift from reactive to proactive with AI-driven continuous monitoring.</p>
+                </div>
+                <div class="glass-card" style="text-align:center;">
+                    <div class="card-icon icon-cyan" style="margin: 0 auto 14px;"><i class="fas fa-lightbulb"></i></div>
+                    <h3 class="card-title">Innovate Fearlessly</h3>
+                    <p class="card-desc">Cloud enables rapid experimentation with minimal risk and maximum agility.</p>
+                </div>
+                <div class="glass-card" style="text-align:center;">
+                    <div class="card-icon icon-purple" style="margin: 0 auto 14px;"><i class="fas fa-handshake"></i>
+                    </div>
+                    <h3 class="card-title">Collaborate Globally</h3>
+                    <p class="card-desc">Break geographical barriers with cloud-powered collaboration tools.</p>
+                </div>
+            </div>
+            <div style="margin-top: 36px; text-align: center;" class="anim-up anim-up-d5">
+                <p
+                    style="font-family:'Orbitron',sans-serif; font-size:0.85rem; color:var(--accent-cyan); letter-spacing:3px; opacity:0.8;">
+                    THANK YOU — LET'S BUILD THE FUTURE TOGETHER
+                </p>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+       NAVIGATION BAR
+  ═══════════════════════════════════════════════ -->
+    <nav class="nav-bar">
+        <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>
+            <i class="fas fa-chevron-left"></i> Previous
+        </button>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
+            <div class="nav-dots" id="navDots"></div>
+            <span class="slide-counter" id="slideCounter">01 / 11</span>
+        </div>
+        <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">
+            Next <i class="fas fa-chevron-right"></i>
+        </button>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════
+       SCRIPT
+  ═══════════════════════════════════════════════ -->
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let current = 0;
+
+        // Build nav dots
+        const dotsContainer = document.getElementById('navDots');
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('button');
+            dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+
+        function goToSlide(index) {
+            if (index < 0 || index >= totalSlides || index === current) return;
+            slides[current].classList.remove('active');
+            current = index;
+            slides[current].classList.add('active');
+            updateNav();
+        }
+
+        function changeSlide(dir) {
+            goToSlide(current + dir);
+        }
+
+        function updateNav() {
+            const dots = document.querySelectorAll('.nav-dot');
+            dots.forEach((d, i) => d.classList.toggle('active', i === current));
+            document.getElementById('slideCounter').textContent =
+                String(current + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+            document.getElementById('prevBtn').disabled = current === 0;
+            document.getElementById('nextBtn').disabled = current === totalSlides - 1;
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+                e.preventDefault(); changeSlide(1);
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                e.preventDefault(); changeSlide(-1);
+            }
+        });
+
+        // Touch / swipe support
+        let touchStartX = 0;
+        document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+        document.addEventListener('touchend', e => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 60) changeSlide(diff > 0 ? 1 : -1);
+        });
+    </script>
+
+</body>
+
+</html>
